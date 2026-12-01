@@ -86,9 +86,9 @@ function hora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.
 function chip(){
  try{var e=document.getElementById("ch4");
  if(!e){e=document.createElement("div");e.id="ch4";
-  e.style.cssText="position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:99999;font:11px system-ui,sans-serif;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;opacity:.85";
+  e.style.cssText="position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:99999;font:10px system-ui,sans-serif;padding:3px 8px;border-radius:9px;background:rgba(0,0,0,.5);color:#fff;opacity:.7;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;pointer-events:auto";
   e.onclick=function(){buscarNueva(cur,true)};(document.body||document.documentElement).appendChild(e)}
- e.textContent="app "+(cur||"").slice(0,6)+" · "+SH+" · "+est}catch(x){}
+ e.textContent="Versión actual "+(cur||"").slice(0,6)+" · "+SH+" · "+est}catch(x){}
 }
 function buscarNueva(v,man){
  if(v)cur=v;
