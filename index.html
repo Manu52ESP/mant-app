@@ -119,7 +119,7 @@ async function arrancar(){
  if(c&&c.html&&clave){render(c.html);setTimeout(aviso,400);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
  entrar();
 }
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+if("serviceWorker" in navigator){var tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tenia)aplicar()});navigator.serviceWorker.register("sw.js").catch(function(){})}
 arrancar();
 })();
 </script>
