@@ -116,7 +116,7 @@ async function entrar(){
 }
 async function arrancar(){
  var c=await getApp();
- if(c&&c.html&&clave){render(c.html);setTimeout(aviso,400);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},600000);return}
+ if(c&&c.html&&clave){render(c.html);setTimeout(aviso,400);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
  entrar();
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
