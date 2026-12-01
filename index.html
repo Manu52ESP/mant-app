@@ -81,11 +81,23 @@ function notif(t,col,ms){
 function aviso(){
  try{if(ls("upd")!=="1")return;ls("upd",null);notif("✓ App actualizada a la última versión","#1a7f37",5000)}catch(e){}
 }
-function buscarNueva(v){
- if(navigator.onLine===false)return;
+var SH="s4",cur="",est="iniciando";
+function hora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}
+function chip(){
+ try{var e=document.getElementById("ch4");
+ if(!e){e=document.createElement("div");e.id="ch4";
+  e.style.cssText="position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:99999;font:11px system-ui,sans-serif;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;opacity:.85";
+  e.onclick=function(){buscarNueva(cur,true)};(document.body||document.documentElement).appendChild(e)}
+ e.textContent="app "+(cur||"").slice(0,6)+" · "+SH+" · "+est}catch(x){}
+}
+function buscarNueva(v,man){
+ if(v)cur=v;
+ if(navigator.onLine===false){est="sin conexión";chip();return}
+ est="comprobando…";chip();
  ask("apiApp",[tok(),v||""],90000).then(function(r){
-  if(r&&r.html){putApp({v:r.v,html:r.html}).then(aplicar)}
- }).catch(function(){});
+  if(r&&r.html){est="versión nueva "+hora();chip();putApp({v:r.v,html:r.html}).then(aplicar)}
+  else{est="al día ✓ "+hora();chip()}
+ }).catch(function(e){est="sin respuesta "+hora()+" ("+String(e&&e.message||e).slice(0,24)+")";chip()});
 }
 /* primera vez: pedir clave y esperar aprobación */
 function pedir(m,sinNombre){return new Promise(function(ok){
@@ -119,7 +131,7 @@ async function entrar(){
 }
 async function arrancar(){
  var c=await getApp();
- if(c&&c.html&&clave){render(c.html);setTimeout(aviso,400);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
+ if(c&&c.html&&clave){render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
  entrar();
 }
 if("serviceWorker" in navigator){var tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tenia)aplicar()});navigator.serviceWorker.register("sw.js").catch(function(){})}
