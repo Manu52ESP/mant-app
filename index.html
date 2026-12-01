@@ -81,7 +81,7 @@ function notif(t,col,ms){
 function aviso(){
  try{if(ls("upd")!=="1")return;ls("upd",null);notif("✓ App actualizada a la última versión","#1a7f37",5000)}catch(e){}
 }
-var SH="s4",cur="",est="iniciando";
+var SHV="8",cur="",est="iniciando";
 function hora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}
 function chipPos(){
  try{var e=document.getElementById("ch4");if(!e)return;var v=window.visualViewport,h=e.offsetHeight||18;
@@ -98,7 +98,11 @@ function chip(){
   window.addEventListener("scroll",f,true);window.addEventListener("resize",f);window.addEventListener("touchmove",f,true)}
  e.textContent="Versión actual · "+est;chipPos()}catch(x){}
 }
+function buscarShell(){
+ try{fetch("index.html?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/var SHV="(\d+)"/.exec(t);if(m&&m[1]!==SHV){est="versión nueva "+hora();chip();var h={headers:{"Content-Type":"text/html"}};(window.caches?caches.open("shell-v2").then(function(c){return Promise.all([c.put("index.html",new Response(t,h)),c.put("./",new Response(t,h))])}):Promise.resolve()).catch(function(){}).then(aplicar)}}).catch(function(){})}catch(e){}
+}
 function buscarNueva(v,man){
+ buscarShell();
  if(v)cur=v;
  if(navigator.onLine===false){est="sin conexión";chip();return}
  est="comprobando…";chip();
