@@ -1,6 +1,6 @@
 /* Guarda la puerta de entrada para que abra sin internet. */
 var V = "shell-v1";
-var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+var FILES = ["./", "index.html", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
