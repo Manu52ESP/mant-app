@@ -63,14 +63,20 @@ function banner(){
  try{if(document.getElementById("nv4"))return;var d=document.createElement("div");d.id="nv4";
  d.style.cssText="position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:100000;background:#1f6feb;color:#fff;border-radius:12px;padding:12px 14px;font:600 15px system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.4)";
  d.innerHTML='<span>Hay una versión nueva</span><button style="border:0;border-radius:8px;padding:8px 14px;font:600 15px system-ui;background:#fff;color:#0b3a8f">Actualizar</button>';
- d.querySelector("button").onclick=function(){location.reload()};(document.body||document.documentElement).appendChild(d)}catch(e){}
+ d.querySelector("button").onclick=function(){ls("upd","1");location.reload()};(document.body||document.documentElement).appendChild(d)}catch(e){}
 }
 var pend=false;
 function aplicar(){
  try{var ob=[];try{ob=JSON.parse(ls("ob4")||"[]")}catch(e){ob=[1]}
  var a=document.activeElement,esc2=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
- if(!(ob&&ob.length)&&!esc2){location.reload();return}
+ if(!(ob&&ob.length)&&!esc2){ls("upd","1");location.reload();return}
  banner();if(!pend){pend=true;setInterval(aplicar,15000)}}catch(e){banner()}
+}
+function aviso(){
+ try{if(ls("upd")!=="1")return;ls("upd",null);var d=document.createElement("div");
+ d.style.cssText="position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:100001;background:#1a7f37;color:#fff;border-radius:12px;padding:12px 14px;font:600 15px system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.4)";
+ d.textContent="✓ App actualizada a la última versión";(document.body||document.documentElement).appendChild(d);
+ setTimeout(function(){try{d.remove()}catch(e){}},7000)}catch(e){}
 }
 function buscarNueva(v){
  if(navigator.onLine===false)return;
@@ -110,7 +116,7 @@ async function entrar(){
 }
 async function arrancar(){
  var c=await getApp();
- if(c&&c.html&&clave){render(c.html);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},600000);return}
+ if(c&&c.html&&clave){render(c.html);setTimeout(aviso,400);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},600000);return}
  entrar();
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
