@@ -65,10 +65,17 @@ function banner(){
  d.innerHTML='<span>Hay una versión nueva</span><button style="border:0;border-radius:8px;padding:8px 14px;font:600 15px system-ui;background:#fff;color:#0b3a8f">Actualizar</button>';
  d.querySelector("button").onclick=function(){location.reload()};(document.body||document.documentElement).appendChild(d)}catch(e){}
 }
+var pend=false;
+function aplicar(){
+ try{var ob=[];try{ob=JSON.parse(ls("ob4")||"[]")}catch(e){ob=[1]}
+ var a=document.activeElement,esc2=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
+ if(!(ob&&ob.length)&&!esc2){location.reload();return}
+ banner();if(!pend){pend=true;setInterval(aplicar,15000)}}catch(e){banner()}
+}
 function buscarNueva(v){
  if(navigator.onLine===false)return;
  ask("apiApp",[tok(),v||""],90000).then(function(r){
-  if(r&&r.html){putApp({v:r.v,html:r.html}).then(banner)}
+  if(r&&r.html){putApp({v:r.v,html:r.html}).then(aplicar)}
  }).catch(function(){});
 }
 /* primera vez: pedir clave y esperar aprobación */
