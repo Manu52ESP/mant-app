@@ -7,8 +7,6 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Panel</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 html,body{margin:0;height:100%;background:#0b1220;color:#e8eef7;font:16px system-ui,sans-serif}
 #v{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
@@ -58,7 +56,7 @@ function putApp(o){if(!window.caches)return Promise.resolve();
 /* enseña la página y deja el control a ella */
 function render(html){
  var head='<script>window.__API='+JSON.stringify(API)+';('+emu.toString()+')();<\/script>'
-  +'<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="icon-192.png">';
+  +'<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">';
  document.open();document.write(head+html);document.close();
 }
 function banner(){
