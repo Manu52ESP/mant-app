@@ -19,3 +19,17 @@ self.addEventListener("fetch", function (e) {
     });
   }));
 });
+
+/* Avisos al móvil (notificaciones push) */
+self.addEventListener("push", function (e) {
+  var d = { t: "Aviso", b: "" };
+  try { d = e.data.json(); } catch (x) { try { d.b = e.data.text(); } catch (y) { } }
+  e.waitUntil(self.registration.showNotification(d.t || "Aviso", { body: d.b || "", tag: "aviso-" + Date.now(), data: { u: d.u || "./" } }));
+});
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ("focus" in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow(self.registration.scope);
+  }));
+});
