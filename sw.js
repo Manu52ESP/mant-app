@@ -24,7 +24,7 @@ self.addEventListener("fetch", function (e) {
 self.addEventListener("push", function (e) {
   var d = { t: "Aviso", b: "" };
   try { d = e.data.json(); } catch (x) { try { d.b = e.data.text(); } catch (y) { } }
-  e.waitUntil(self.registration.showNotification(d.t || "Aviso", { body: d.b || "", tag: "aviso-" + Date.now(), data: { u: d.u || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.t || "Aviso", { body: d.b || "", tag: "aviso-" + Date.now(), renotify: true, silent: false, vibrate: [200, 100, 200], data: { u: d.u || "./" } }));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
