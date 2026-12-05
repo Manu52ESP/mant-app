@@ -81,7 +81,7 @@ function notif(t,col,ms){
 function aviso(){
  try{if(ls("upd")!=="1")return;ls("upd",null);notif("✓ App actualizada a la última versión","#1a7f37",5000)}catch(e){}
 }
-var SHV="8",cur="",est="iniciando";
+var SHV="9",cur="",est="iniciando";
 function hora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}
 function chipPos(){
  try{var e=document.getElementById("ch4");if(!e)return;var v=window.visualViewport,h=e.offsetHeight||18;
@@ -141,9 +141,19 @@ async function entrar(){
    await dormir(Math.min(15000,2000*fails));continue}
  }
 }
+/* v9: al abrir, antes de enseñar nada, mira si hay versión nueva (máx. 5 s).
+   No lo hace si hay cosas pendientes de subir o sin conexión: abre la copia guardada. */
+function hayPendientes(){try{var ob=JSON.parse(ls("ob4")||"[]");return !!(ob&&ob.length)}catch(e){return true}}
+async function primeraMirada(v){
+ if(navigator.onLine===false||hayPendientes())return null;
+ box.innerHTML='<div class="t">Abriendo…<br><small style="opacity:.7">Comprobando si hay versión nueva</small></div>';
+ try{var r=await ask("apiApp",[tok(),v||""],5000);
+  if(r&&r.html){await putApp({v:r.v,html:r.html});return{v:r.v,html:r.html}}}catch(e){}
+ return null;
+}
 async function arrancar(){
  var c=await getApp();
- if(c&&c.html&&clave){render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
+ if(c&&c.html&&clave){var nv=await primeraMirada(c.v);if(nv){c=nv;ls("upd","1")}render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
  entrar();
 }
 if("serviceWorker" in navigator){var tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tenia)aplicar()});navigator.serviceWorker.register("sw.js").catch(function(){})}
