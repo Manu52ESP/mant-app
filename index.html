@@ -81,12 +81,13 @@ function notif(t,col,ms){
 function aviso(){
  try{if(ls("upd")!=="1")return;ls("upd",null);notif("✓ App actualizada a la última versión","#1a7f37",5000)}catch(e){}
 }
-var SHV="9",cur="",est="iniciando";
+var SHV="10",cur="",est="iniciando";
 function hora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}
 function chipPos(){
  try{var e=document.getElementById("ch4");if(!e)return;var v=window.visualViewport,h=e.offsetHeight||18;
-  if(v){e.style.transform="translate("+(v.offsetLeft+8)+"px,"+(v.offsetTop+v.height-h-8)+"px)"}
-  else{e.style.transform="translate(8px,"+(window.innerHeight-h-8)+"px)"}}catch(x){}
+  var ab=document.getElementById("apb"),off=0;if(ab&&!ab.hidden&&getComputedStyle(ab).display!="none"){var br=ab.getBoundingClientRect();if(br.height)off=br.height}
+  if(v){e.style.transform="translate("+(v.offsetLeft+8)+"px,"+(v.offsetTop+v.height-h-8-off)+"px)"}
+  else{e.style.transform="translate(8px,"+(window.innerHeight-h-8-off)+"px)"}}catch(x){}
 }
 function chip(){
  try{var e=document.getElementById("ch4");
@@ -141,7 +142,7 @@ async function entrar(){
    await dormir(Math.min(15000,2000*fails));continue}
  }
 }
-/* v9: al abrir, antes de enseñar nada, mira si hay versión nueva (máx. 5 s).
+/* v10: ya no se usa al abrir (abre al instante y comprueba por detrás). v9: al abrir, antes de enseñar nada, mira si hay versión nueva (máx. 5 s).
    No lo hace si hay cosas pendientes de subir o sin conexión: abre la copia guardada. */
 function hayPendientes(){try{var ob=JSON.parse(ls("ob4")||"[]");return !!(ob&&ob.length)}catch(e){return true}}
 async function primeraMirada(v){
@@ -153,7 +154,7 @@ async function primeraMirada(v){
 }
 async function arrancar(){
  var c=await getApp();
- if(c&&c.html&&clave){var nv=await primeraMirada(c.v);if(nv){c=nv;ls("upd","1")}render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(c.v)},6000);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
+ if(c&&c.html&&clave){render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(c.v)},1500);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
  entrar();
 }
 if("serviceWorker" in navigator){var tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tenia)aplicar()});navigator.serviceWorker.register("sw.js").catch(function(){})}
