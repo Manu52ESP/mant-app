@@ -57,7 +57,7 @@ function putApp(o){if(!window.caches)return Promise.resolve();
 function render(html){
  var head='<script>window.__API='+JSON.stringify(API)+';('+emu.toString()+')();<\/script>'
   +'<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">';
- document.open();document.write(head+html);document.close();
+ document.open();document.write(head+html);document.close();marcaToque();
 }
 function banner(){
  try{if(document.getElementById("nv4"))return;var d=document.createElement("div");d.id="nv4";
@@ -66,10 +66,12 @@ function banner(){
  d.querySelector("button").onclick=function(){ls("upd","1");location.reload()};(document.body||document.documentElement).appendChild(d)}catch(e){}
 }
 var pend=false,cuenta=false;
+function reciente(){try{var t=+ls("rl4")||0;return Date.now()-t<120000}catch(e){return false}}
+function marcaToque(){try{window.__toc=0;["pointerdown","keydown"].forEach(function(ev){window.addEventListener(ev,function(){window.__toc=1},true)})}catch(e){}}
 function aplicar(){
  try{var ob=[];try{ob=JSON.parse(ls("ob4")||"[]")}catch(e){ob=[1]}
  var a=document.activeElement,esc2=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
- if(!(ob&&ob.length)&&!esc2){if(!cuenta){cuenta=true;notif("Nueva versión disponible · actualizando…","#1f6feb",4500);setTimeout(function(){cuenta=false;ls("upd","1");location.reload()},4000)}return}
+ var toc=!!window.__toc;if(!(ob&&ob.length)&&!esc2&&!toc&&!reciente()){if(!cuenta){cuenta=true;notif("Nueva versión disponible · actualizando…","#1f6feb",4500);setTimeout(function(){cuenta=false;if(window.__toc){banner();return}ls("upd","1");ls("rl4",String(Date.now()));location.reload()},4000)}return}
  banner();if(!pend){pend=true;setInterval(aplicar,15000)}}catch(e){banner()}
 }
 function notif(t,col,ms){
@@ -81,7 +83,7 @@ function notif(t,col,ms){
 function aviso(){
  try{if(ls("upd")!=="1")return;ls("upd",null);notif("✓ App actualizada a la última versión","#1a7f37",5000)}catch(e){}
 }
-var SHV="10",cur="",est="iniciando";
+var SHV="11",cur="",est="iniciando";
 function hora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}
 function chipPos(){
  try{var e=document.getElementById("ch4");if(!e)return;var v=window.visualViewport,h=e.offsetHeight||18;
@@ -100,7 +102,7 @@ function chip(){
  e.textContent="Versión actual · "+est;chipPos()}catch(x){}
 }
 function buscarShell(){
- try{fetch("index.html?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/var SHV="(\d+)"/.exec(t);if(m&&m[1]!==SHV){est="versión nueva "+hora();chip();var h={headers:{"Content-Type":"text/html"}};(window.caches?caches.open("shell-v2").then(function(c){return Promise.all([c.put("index.html",new Response(t,h)),c.put("./",new Response(t,h))])}):Promise.resolve()).catch(function(){}).then(aplicar)}}).catch(function(){})}catch(e){}
+ try{fetch("index.html?nosw=1&c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/var SHV="(\d+)"/.exec(t);if(m&&m[1]!==SHV){est="versión nueva "+hora();chip();var h={headers:{"Content-Type":"text/html"}};(window.caches?caches.open("shell-v3").then(function(c){return Promise.all([c.put("index.html",new Response(t,h)),c.put("./",new Response(t,h))])}):Promise.resolve()).catch(function(){})}}).catch(function(){})}catch(e){}
 }
 function buscarNueva(v,man){
  buscarShell();
@@ -108,7 +110,7 @@ function buscarNueva(v,man){
  if(navigator.onLine===false){est="sin conexión";chip();return}
  est="comprobando…";chip();
  ask("apiApp",[tok(),v||""],90000).then(function(r){
-  if(r&&r.html){est="versión nueva "+hora();chip();putApp({v:r.v,html:r.html}).then(aplicar)}
+  if(r&&r.html&&!(cur&&r.v&&String(r.v)===String(cur))){est="nueva versión lista (se pone al volver a abrir)";chip();cur=r.v;putApp({v:r.v,html:r.html})}
   else{est="al día ✓ "+hora();chip()}
  }).catch(function(e){est="sin respuesta "+hora()+" ("+String(e&&e.message||e).slice(0,24)+")";chip()});
 }
@@ -154,10 +156,11 @@ async function primeraMirada(v){
 }
 async function arrancar(){
  var c=await getApp();
- if(c&&c.html&&clave){render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(c.v)},1500);setInterval(function(){buscarNueva(c.v)},120000);var ult=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-ult>20000){ult=Date.now();buscarNueva(c.v)}});return}
+ if(c&&c.html&&clave){if(ls("act4")==="1"&&navigator.onLine!==false){ls("act4",null);msg("Abriendo…");try{var rf=await ask("apiApp",[tok(),c.v||""],30000);if(rf&&rf.html&&rf.v&&String(rf.v)!==String(c.v)){box.innerHTML='<div class="t">🔄 Actualizando el programa…<br><small style="opacity:.7">Un momento, se abre solo</small></div>';await putApp({v:rf.v,html:rf.html});c={v:rf.v,html:rf.html};ls("upd","1");await dormir(1200)}}catch(e){}}
+  render(c.html);cur=c.v;setTimeout(aviso,400);setTimeout(chip,600);setInterval(chip,4000);setTimeout(function(){buscarNueva(cur)},3000);var oc=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")oc=Date.now();else if(oc&&Date.now()-oc>30*60000){oc=0;buscarNueva(cur)}});return}
  entrar();
 }
-if("serviceWorker" in navigator){var tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tenia)aplicar()});navigator.serviceWorker.register("sw.js").catch(function(){})}
+if("serviceWorker" in navigator){var tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){});navigator.serviceWorker.register("sw.js").catch(function(){})}
 arrancar();
 })();
 </script>
